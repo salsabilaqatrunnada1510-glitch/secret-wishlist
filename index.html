@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist Rahasia — Jurnal Impian</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti untuk efek perayaan saat mencentang wishlist -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#06101E',
+                            900: '#0A192F',
+                            800: '#112240',
+                            700: '#1D3557',
+                        },
+                        gold: {
+                            300: '#F7E199',
+                            400: '#E6C27A',
+                            500: '#D4AF37',
+                            600: '#B59024',
+                        },
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#FAF6EE',
+                            200: '#F2EAD9',
+                            300: '#E5D9C3',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Global & Animasi Latar Belakang */
+        body {
+            background-color: #06101E;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(29, 53, 87, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.12) 0%, transparent 45%);
+            color: #FAF6EE;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Partikel Bintang Berkelip di Latar */
+        .star {
+            position: fixed;
+            background: #F7E199;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle var(--duration) ease-in-out infinite;
+            opacity: 0;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50% { opacity: 0.85; transform: scale(1.2); box-shadow: 0 0 8px #E6C27A; }
+        }
+
+        /* Animasi Shake saat Password Salah */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Animasi Layar Selamat Datang */
+        @keyframes fadeUpGlow {
+            0% { opacity: 0; transform: translateY(24px) scale(0.96); filter: blur(4px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        .animate-welcome-text {
+            animation: fadeUpGlow 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatBook {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatBook 3s ease-in-out infinite;
+        }
+
+        /* =========================================
+           EFEK BUKU 3D & ANIMASI BALIK HALAMAN
+           ========================================= */
+        .book-perspective {
+            perspective: 2200px;
+        }
+
+        .book-cover {
+            background: linear-gradient(145deg, #0D213F 0%, #081529 100%);
+            border: 2px solid rgba(230, 194, 122, 0.45);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.75),
+                inset 0 0 0 6px #0A192F,
+                inset 0 0 0 7px rgba(230, 194, 122, 0.25);
+            position: relative;
+        }
+
+        /* Tekstur Kertas Krim Klasik */
+        .paper-sheet {
+            background-color: #FDFBF7;
+            background-image: 
+                linear-gradient(to right, rgba(10, 25, 47, 0.08) 0%, rgba(10, 25, 47, 0.01) 4%, transparent 12%),
+                repeating-linear-gradient(transparent, transparent 31px, rgba(212, 175, 55, 0.14) 32px);
+            color: #0A192F;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.35),
+                inset -3px 0 8px rgba(0, 0, 0, 0.05);
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            position: relative;
+        }
+
+        /* Tumpukan tepi kertas di sebelah kanan agar terlihat tebal seperti buku asli */
+        .paper-stack-edge {
+            box-shadow: 
+                3px 3px 0 #F2EAD9,
+                4px 4px 0 #D6C9B1,
+                7px 7px 0 #FAF6EE,
+                8px 8px 0 #C7B99E,
+                11px 11px 0 #F2EAD9,
+                12px 12px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Tulang Buku (Spine) di sisi kiri */
+        .book-spine-binding {
+            background: linear-gradient(90deg, 
+                rgba(6, 16, 30, 0.35) 0%, 
+                rgba(255, 255, 255, 0.25) 25%, 
+                rgba(10, 25, 47, 0.12) 60%, 
+                transparent 100%);
+        }
+
+        /* Animasi Membalik Halaman ke Depan (Buka Tema / Halaman Berikutnya) */
+        @keyframes flipPageNextOut {
+            0% {
+                transform: rotateY(0deg);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            }
+            50% {
+                transform: rotateY(-85deg) skewY(-2deg);
+                box-shadow: -20px 20px 40px rgba(0,0,0,0.45);
+                filter: brightness(0.92);
+            }
+            100% {
+                transform: rotateY(-120deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes flipPageNextIn {
+            0% {
+                opacity: 0;
+                transform: rotateY(25deg) scale(0.98);
+                filter: brightness(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: rotateY(0deg) scale(1);
+                filter: brightness(1);
+            }
+        }
+
+        /* Animasi Membalik Halaman ke Belakang (Kembali ke Daftar Tema / Sebelumnya) */
+        @keyframes flipPagePrevOut {
+            0% {
+                transform: rotateY(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: rotateY(45deg) scale(0.97);
+                opacity: 0;
+                filter: brightness(0.88);
+            }
+        }
+
+        @keyframes flipPagePrevIn {
+            0% {
+                transform: rotateY(-95deg) skewY(-2deg);
+                opacity: 0.2;
+                box-shadow: -25px 25px 45px rgba(0,0,0,0.5);
+            }
+            60% {
+                opacity: 1;
+            }
+            100% {
+                transform: rotateY(0deg) skewY(0deg);
+                opacity: 1;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+            }
+        }
+
+        .page-flip-next-out {
+            animation: flipPageNextOut 0.48s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+            pointer-events: none;
+        }
+        .page-flip-next-in {
+            animation: flipPageNextIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .page-flip-prev-out {
+            animation: flipPagePrevOut 0.42s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+            pointer-events: none;
+        }
+        .page-flip-prev-in {
+            animation: flipPagePrevIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom Checkbox Animasi Centang */
+        .wish-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #1D3557;
+            border-radius: 7px;
+            background-color: #FDFBF7;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            flex-shrink: 0;
+        }
+
+        .wish-checkbox:hover {
+            border-color: #D4AF37;
+            transform: scale(1.08);
+        }
+
+        .wish-checkbox:checked {
+            background-color: #0A192F;
+            border-color: #D4AF37;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
+        }
+
+        .wish-checkbox:checked::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: #F7E199;
+            font-size: 13px;
+            animation: popCheck 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popCheck {
+            0% { transform: scale(0) rotate(-20deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* Efek Coretan Halus saat Item Tercapai */
+        .wish-text {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .wish-completed .wish-text {
+            color: #64748B;
+            text-decoration: line-through;
+            text-decoration-color: #D4AF37;
+            text-decoration-thickness: 2px;
+        }
+
+        /* Scrollbar halus di dalam halaman buku */
+        .book-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .book-scroll::-webkit-scrollbar-track {
+            background: rgba(10, 25, 47, 0.04);
+            border-radius: 10px;
+        }
+        .book-scroll::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.45);
+            border-radius: 10px;
+        }
+        .book-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.75);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6 selection:bg-gold-400 selection:text-navy-900">
+
+    <!-- Kontainer Bintang Latar Belakang -->
+    <div id="stars-container" aria-hidden="true"></div>
+
+    <!-- =====================================================================
+         1. LAYAR KUNCI PASSWORD (FRONT COVER LOCK)
+         ===================================================================== -->
+    <section id="lock-screen" class="relative z-20 w-full max-w-md transition-all duration-700">
+        <div class="book-cover rounded-3xl p-7 sm:p-10 text-center shadow-2xl">
+            <!-- Ornamen Sudut Emas -->
+            <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-navy-800/90 border border-gold-400/50 flex items-center justify-center shadow-lg shadow-gold-500/10 animate-float">
+                <i id="lock-icon" class="fa-solid fa-lock text-2xl text-gold-400 transition-transform duration-300"></i>
+            </div>
+
+            <p class="text-xs uppercase tracking-[0.25em] text-gold-400/80 font-semibold mb-2">Jurnal Pribadi</p>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-cream-50 tracking-wide mb-2">
+                Wishlist Rahasia
+            </h1>
+            <p class="text-sm text-slate-300/80 mb-7">
+                Masukkan 6 digit sandi rahasia untuk membuka lembaran impianmu.
+            </p>
+
+            <!-- Indikator Titik PIN -->
+            <div id="pin-dots" class="flex justify-center gap-3.5 mb-6">
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/50 transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/50 transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/50 transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/50 transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/50 transition-all duration-200"></span>
+                <span class="pin-dot w-4 h-4 rounded-full border-2 border-gold-400/50 transition-all duration-200"></span>
+            </div>
+
+            <!-- Pesan Error -->
+            <p id="lock-error" class="h-5 text-xs font-medium text-rose-400 mb-3 opacity-0 transition-opacity">
+                Sandi salah! Coba ingat kembali kodenya.
+            </p>
+
+            <!-- Keypad Angka Elegan (Bisa diklik maupun diketik lewat keyboard) -->
+            <div class="grid grid-cols-3 gap-3 max-w-[270px] mx-auto mb-5">
+                <button type="button" onclick="pressDigit('1')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">1</button>
+                <button type="button" onclick="pressDigit('2')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">2</button>
+                <button type="button" onclick="pressDigit('3')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">3</button>
+                <button type="button" onclick="pressDigit('4')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">4</button>
+                <button type="button" onclick="pressDigit('5')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">5</button>
+                <button type="button" onclick="pressDigit('6')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">6</button>
+                <button type="button" onclick="pressDigit('7')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">7</button>
+                <button type="button" onclick="pressDigit('8')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">8</button>
+                <button type="button" onclick="pressDigit('9')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">9</button>
+                <button type="button" onclick="clearPin()" title="Hapus Semua" class="h-13 py-3 rounded-xl bg-navy-900/90 hover:bg-rose-950/60 active:scale-95 border border-gold-400/15 text-xs uppercase tracking-wider font-semibold text-slate-400 hover:text-rose-300 transition">Hapus</button>
+                <button type="button" onclick="pressDigit('0')" class="keypad-btn h-13 py-3 rounded-xl bg-navy-800/80 hover:bg-navy-700 active:scale-95 border border-gold-400/20 text-lg font-semibold text-cream-50 transition">0</button>
+                <button type="button" onclick="backspacePin()" title="Hapus Satu Digit" class="h-13 py-3 rounded-xl bg-navy-900/90 hover:bg-navy-700 active:scale-95 border border-gold-400/15 text-base text-gold-400 transition">
+                    <i class="fa-solid fa-delete-left"></i>
+                </button>
+            </div>
+
+            <p class="text-[11px] text-slate-400/70">
+                <i class="fa-regular fa-keyboard mr-1"></i> Bisa juga mengetik angka langsung dari keyboard
+            </p>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. LAYAR ANIMASI SELAMAT DATANG
+         ===================================================================== -->
+    <section id="welcome-screen" class="hidden fixed inset-0 z-30 flex flex-col items-center justify-center p-6 text-center bg-navy-950/95 backdrop-blur-md">
+        <div class="max-w-lg mx-auto">
+            <div class="relative inline-flex items-center justify-center w-24 h-24 mb-6">
+                <div class="absolute inset-0 rounded-full bg-gold-400/20 animate-ping"></div>
+                <div class="relative w-20 h-20 rounded-full bg-gradient-to-br from-navy-800 to-navy-950 border-2 border-gold-400 flex items-center justify-center shadow-xl shadow-gold-400/20">
+                    <i class="fa-solid fa-book-open text-3xl text-gold-300"></i>
+                </div>
+            </div>
+
+            <div class="animate-welcome-text">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/30 text-gold-300 text-xs uppercase tracking-[0.2em] font-semibold mb-4">
+                    Akses Diterima ✨
+                </span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-cream-50 leading-tight mb-4">
+                    Selamat Datang di <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-200">
+                        Wishlist Rahasia
+                    </span>
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto">
+                    Membuka halaman buku impianmu... setiap harapan kecil layak dicatat dan diwujudkan.
+                </p>
+            </div>
+
+            <!-- Bar Loading Halus -->
+            <div class="w-48 h-1.5 bg-navy-800 rounded-full overflow-hidden mx-auto mt-8 border border-gold-400/20">
+                <div id="welcome-progress" class="h-full bg-gradient-to-r from-gold-500 to-gold-300 w-0 transition-all duration-[2100ms] ease-out"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. APLIKASI UTAMA: BUKU WISHLIST 3D DENGAN HALAMAN TEMA
+         ===================================================================== -->
+    <main id="book-app" class="hidden relative z-10 w-full max-w-4xl mx-auto my-auto transition-opacity duration-700">
+        
+        <!-- Bar Navigasi Atas di Luar Buku -->
+        <header class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-navy-800 border border-gold-400/40 flex items-center justify-center text-gold-400 shadow">
+                    <i class="fa-solid fa-feather-pointed text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg sm:text-xl font-bold text-cream-50 leading-none">Wishlist Rahasia</h1>
+                    <p class="text-[11px] text-gold-400/80 mt-0.5" id="global-stats">0 dari 0 impian tercapai</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="lockBook()" class="px-3.5 py-2 rounded-xl bg-navy-800/90 hover:bg-navy-700 border border-gold-400/30 text-xs font-semibold text-gold-300 flex items-center gap-2 transition shadow-md cursor-pointer">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Kunci Buku</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sampul Luar Buku (Hardcover Navy + Bingkai Emas) -->
+        <div class="book-cover rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 book-perspective">
+            
+            <!-- Pembatas Buku Pita Emas (Bookmark Ribbon) -->
+            <div class="hidden sm:flex absolute -top-2 right-12 z-30 flex-col items-center pointer-events-none">
+                <div class="w-7 h-12 bg-gradient-to-b from-gold-500 to-gold-600 shadow-md flex items-end justify-center pb-1" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);">
+                    <i class="fa-solid fa-star text-[9px] text-navy-950 mb-1.5"></i>
+                </div>
+            </div>
+
+            <!-- Kertas Halaman Buku Aktif -->
+            <div id="book-page" class="paper-sheet paper-stack-edge rounded-xl sm:rounded-2xl min-h-[540px] sm:min-h-[600px] flex flex-col justify-between overflow-hidden">
+                
+                <!-- Efek Bayangan Lipatan Jilid Buku di Sisi Kiri -->
+                <div class="book-spine-binding absolute inset-y-0 left-0 w-6 sm:w-9 pointer-events-none z-20"></div>
+
+                <!-- KONTEN DINAMIS HALAMAN BUKU (Di-render via JavaScript) -->
+                <div id="page-content" class="relative z-10 flex-1 flex flex-col p-5 pl-8 sm:p-8 sm:pl-12">
+                    <!-- Diisi oleh renderCurrentPage() -->
+                </div>
+
+                <!-- Footer Navigasi Halaman Buku -->
+                <footer class="relative z-10 border-t border-navy-900/10 bg-cream-100/80 px-5 pl-8 sm:px-8 sm:pl-12 py-3.5 flex items-center justify-between gap-2">
+                    <button id="btn-prev-page" onclick="goPrevPage()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-800 hover:bg-navy-900/10 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span id="prev-label">Sebelumnya</span>
+                    </button>
+
+                    <div class="text-center">
+                        <span id="page-indicator" class="font-serif italic text-xs sm:text-sm text-navy-700 font-medium">
+                            Halaman Daftar Tema
+                        </span>
+                    </div>
+
+                    <button id="btn-next-page" onclick="goNextPage()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-800 hover:bg-navy-900/10 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-2 transition cursor-pointer">
+                        <span id="next-label">Berikutnya</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </footer>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         MODAL TAMBAH / EDIT TEMA WISHLIST
+         ===================================================================== -->
+    <div id="theme-modal" class="hidden fixed inset-0 z-40 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cream-50 text-navy-900 border-2 border-gold-400 rounded-2xl w-full max-w-md p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="theme-modal-title" class="font-serif text-2xl font-bold text-navy-900">Buat Tema Baru</h3>
+                <button onclick="closeThemeModal()" class="w-8 h-8 rounded-lg hover:bg-navy-900/10 text-navy-700 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="theme-form" onsubmit="saveTheme(event)" class="space-y-4">
+                <input type="hidden" id="edit-theme-id">
+                
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-navy-700 mb-1.5">Nama Tema / Bab Buku</label>
+                    <input type="text" id="theme-name-input" required maxlength="36" placeholder="Contoh: Gadget Impian, Liburan, Skincare..." 
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-navy-900/20 focus:border-navy-900 focus:ring-2 focus:ring-gold-400/50 outline-none text-sm font-medium">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-navy-700 mb-1.5">Deskripsi Singkat (Opsional)</label>
+                    <input type="text" id="theme-desc-input" maxlength="60" placeholder="Catatan singkat untuk bab wishlist ini..." 
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-navy-900/20 focus:border-navy-900 focus:ring-2 focus:ring-gold-400/50 outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-navy-700 mb-2">Pilih Ikon Bab</label>
+                    <div id="icon-picker" class="grid grid-cols-6 gap-2">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3">
+                    <button type="button" onclick="closeThemeModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-navy-700 hover:bg-navy-900/10 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-sm font-semibold shadow-md transition">
+                        Simpan Tema
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL KONFIRMASI HAPUS (Pengganti confirm() bawaan browser)
+         ===================================================================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cream-50 text-navy-900 border-2 border-gold-400 rounded-2xl w-full max-w-sm p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto mb-3 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h4 id="confirm-title" class="font-serif text-xl font-bold text-navy-900 mb-1.5">Hapus Data?</h4>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-5">Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-navy-700 hover:bg-navy-900/10 transition">
+                    Batal
+                </button>
+                <button id="confirm-yes-btn" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow transition">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi Kecil -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-navy-900 border border-gold-400/60 text-cream-50 px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <i class="fa-solid fa-sparkles text-gold-400"></i>
+            <span id="toast-msg">Tersimpan!</span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIKA APLIKASI, ANIMASI BUKU & LOCALSTORAGE
+         ===================================================================== -->
+    <script>
+        // Konfigurasi Sandi & Kunci Penyimpanan
+        const SECRET_PIN = '010710';
+        const STORAGE_KEY = 'secret_wishlist_book_v1';
+
+        // Pilihan Ikon untuk Tema Buku
+        const THEME_ICONS = [
+            '✨', '💻', '✈️', '📚', '👗', '🎧',
+            '📷', '🏡', '🎨', '🍰', '💎', '🌱'
+        ];
+
+        // State Utama Aplikasi
+        let enteredPin = '';
+        let isUnlocked = false;
+        let currentThemeId = null; // null berarti sedang berada di halaman "Daftar Tema (Daftar Isi)"
+        let selectedIcon = '✨';
+        let isFlipping = false;
+        let pendingConfirmAction = null;
+
+        // Data Wishlist (Dimuat dari localStorage atau data contoh awal)
+        let wishlistData = [];
+
+        // Data Awal (Contoh) jika pengguna baru pertama kali membuka
+        const DEFAULT_DATA = [
+            {
+                id: 'theme-1',
+                title: 'Gadget & Setup Meja',
+                desc: 'Peralatan produktivitas dan hiburan impian',
+                icon: '💻',
+                items: [
+                    { id: 'w-101', text: 'Headphone Noise Cancelling Navy', note: 'Buat fokus belajar & kerja', price: 'Rp 2.500.000', priority: 'Tinggi', done: true },
+                    { id: 'w-102', text: 'Mechanical Keyboard Wireless', note: 'Switch tactile yang lembut', price: 'Rp 1.200.000', priority: 'Sedang', done: false },
+                    { id: 'w-103', text: 'Lampu Meja Belajar Estetik', note: 'Warna warm white', price: 'Rp 350.000', priority: 'Santai', done: false }
+                ]
+            },
+            {
+                id: 'theme-2',
+                title: 'Destinasi Liburan',
+                desc: 'Tempat-tempat indah yang ingin dikunjungi',
+                icon: '✈️',
+                items: [
+                    { id: 'w-201', text: 'Staycation & Lihat Sunrise di Pegunungan', note: 'Bareng orang tersayang', price: '', priority: 'Tinggi', done: false },
+                    { id: 'w-202', text: 'Wisata Kuliner & Galeri Seni', note: 'Akhir pekan santai', price: '', priority: 'Sedang', done: false }
+                ]
+            },
+            {
+                id: 'theme-3',
+                title: 'Buku & Pengembangan Diri',
+                desc: 'Bacaan dan hal baru untuk dipelajari',
+                icon: '📚',
+                items: [
+                    { id: 'w-301', text: 'Koleksi Novel Fiksi Klasik', note: 'Edisi hardcover', price: 'Rp 450.000', priority: 'Sedang', done: false }
+                ]
+            }
+        ];
+
+        // =================================================================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // =================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            createBackgroundStars();
+            loadFromLocalStorage();
+            setupKeyboardSupport();
+            renderIconPicker();
+        });
+
+        // Membuat efek bintang berkilau lembut di latar belakang navy
+        function createBackgroundStars() {
+            const container = document.getElementById('stars-container');
+            const starCount = 35;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2.5 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 3 + 2.5}s`);
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                container.appendChild(star);
+            }
+        }
+
+        // Memuat data dari localStorage
+        function loadFromLocalStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    wishlistData = JSON.parse(saved);
+                } else {
+                    wishlistData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    saveToLocalStorage();
+                }
+            } catch (e) {
+                console.error('Gagal memuat localStorage:', e);
+                wishlistData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+        }
+
+        // Menyimpan data ke localStorage
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(wishlistData));
+                updateGlobalStats();
+            } catch (e) {
+                console.error('Gagal menyimpan ke localStorage:', e);
+            }
+        }
+
+        // =================================================================
+        // 1. LOGIKA LAYAR KUNCI PASSWORD (010710)
+        // =================================================================
+        function pressDigit(digit) {
+            if (isUnlocked || enteredPin.length >= 6) return;
+            enteredPin += digit;
+            updatePinDots();
+
+            if (enteredPin.length === 6) {
+                setTimeout(verifyPin, 180);
+            }
+        }
+
+        function backspacePin() {
+            if (isUnlocked || enteredPin.length === 0) return;
+            enteredPin = enteredPin.slice(0, -1);
+            updatePinDots();
+            hideLockError();
+        }
+
+        function clearPin() {
+            if (isUnlocked) return;
+            enteredPin = '';
+            updatePinDots();
+            hideLockError();
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < enteredPin.length) {
+                    dot.classList.add('bg-gold-400', 'border-gold-300', 'scale-110', 'shadow-[0_0_10px_#E6C27A]');
+                } else {
+                    dot.classList.remove('bg-gold-400', 'border-gold-300', 'scale-110', 'shadow-[0_0_10px_#E6C27A]');
+                }
+            });
+        }
+
+        function verifyPin() {
+            if (enteredPin === SECRET_PIN) {
+                isUnlocked = true;
+                const lockIcon = document.getElementById('lock-icon');
+                lockIcon.classList.remove('fa-lock');
+                lockIcon.classList.add('fa-lock-open', 'text-emerald-400', 'scale-125');
+
+                setTimeout(() => {
+                    showWelcomeAnimation();
+                }, 350);
+            } else {
+                const lockCard = document.querySelector('#lock-screen .book-cover');
+                const errorText = document.getElementById('lock-error');
+                lockCard.classList.remove('animate-shake');
+                void lockCard.offsetWidth; // trigger reflow
+                lockCard.classList.add('animate-shake');
+                errorText.classList.remove('opacity-0');
+
+                setTimeout(() => {
+                    enteredPin = '';
+                    updatePinDots();
+                }, 450);
+            }
+        }
+
+        function hideLockError() {
+            document.getElementById('lock-error').classList.add('opacity-0');
+        }
+
+        // Dukungan ketik angka langsung di keyboard untuk layar password
+        function setupKeyboardSupport() {
+            document.addEventListener('keydown', (e) => {
+                if (!isUnlocked) {
+                    if (e.key >= '0' && e.key <= '9') {
+                        pressDigit(e.key);
+                    } else if (e.key === 'Backspace') {
+                        backspacePin();
+                    } else if (e.key === 'Escape') {
+                        clearPin();
+                    }
+                }
+            });
+        }
+
+        // =================================================================
+        // 2. ANIMASI SELAMAT DATANG ("Selamat Datang di Wishlist Rahasia")
+        // =================================================================
+        function showWelcomeAnimation() {
+            const lockScreen = document.getElementById('lock-screen');
+            const welcomeScreen = document.getElementById('welcome-screen');
+            const progressBar = document.getElementById('welcome-progress');
+
+            lockScreen.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                lockScreen.classList.add('hidden');
+                welcomeScreen.classList.remove('hidden');
+
+                // Jalankan bar progress animasi
+                setTimeout(() => {
+                    progressBar.style.width = '100%';
+                }, 100);
+
+                // Efek kilau confetti emas halus saat selamat datang
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 45,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#F7E199', '#D4AF37', '#1D3557', '#FAF6EE']
+                    });
+                }
+
+                // Masuk ke Buku Wishlist setelah 2.4 detik
+                setTimeout(() => {
+                    welcomeScreen.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                    setTimeout(() => {
+                        welcomeScreen.classList.add('hidden');
+                        welcomeScreen.classList.remove('opacity-0');
+                        progressBar.style.width = '0%';
+                        openBookApp();
+                    }, 500);
+                }, 2300);
+            }, 400);
+        }
+
+        function openBookApp() {
+            const bookApp = document.getElementById('book-app');
+            bookApp.classList.remove('hidden');
+            currentThemeId = null; // Mulai di Daftar Tema
+            renderCurrentPage();
+            updateGlobalStats();
+        }
+
+        function lockBook() {
+            isUnlocked = false;
+            enteredPin = '';
+            updatePinDots();
+            hideLockError();
+
+            const lockIcon = document.getElementById('lock-icon');
+            lockIcon.classList.remove('fa-lock-open', 'text-emerald-400', 'scale-125');
+            lockIcon.classList.add('fa-lock');
+
+            document.getElementById('book-app').classList.add('hidden');
+            const lockScreen = document.getElementById('lock-screen');
+            lockScreen.classList.remove('hidden', 'opacity-0', 'scale-95');
+        }
+
+        // =================================================================
+        // 3. ANIMASI MEMBALIK HALAMAN BUKU (PAGE-FLIP) & RENDER HALAMAN
+        // =================================================================
+        function flipToPage(targetThemeId, direction = 'next') {
+            if (isFlipping) return;
+            isFlipping = true;
+
+            const pageEl = document.getElementById('book-page');
+            const outClass = direction === 'next' ? 'page-flip-next-out' : 'page-flip-prev-out';
+            const inClass = direction === 'next' ? 'page-flip-next-in' : 'page-flip-prev-in';
+
+            pageEl.classList.add(outClass);
+
+            setTimeout(() => {
+                currentThemeId = targetThemeId;
+                renderCurrentPage();
+
+                pageEl.classList.remove(outClass);
+                pageEl.classList.add(inClass);
+
+                setTimeout(() => {
+                    pageEl.classList.remove(inClass);
+                    isFlipping = false;
+                }, 500);
+            }, 420);
+        }
+
+        function renderCurrentPage() {
+            const container = document.getElementById('page-content');
+            const prevBtn = document.getElementById('btn-prev-page');
+            const nextBtn = document.getElementById('btn-next-page');
+            const prevLabel = document.getElementById('prev-label');
+            const nextLabel = document.getElementById('next-label');
+            const pageIndicator = document.getElementById('page-indicator');
+
+            if (currentThemeId === null) {
+                // HALAMAN 1: DAFTAR TEMA / BAB BUKU
+                renderThemesIndexPage(container);
+
+                prevBtn.disabled = true;
+                prevLabel.textContent = 'Sampul Depan';
+
+                if (wishlistData.length > 0) {
+                    nextBtn.disabled = false;
+                    nextLabel.textContent = 'Buka Bab 1';
+                } else {
+                    nextBtn.disabled = true;
+                    nextLabel.textContent = 'Berikutnya';
+                }
+                pageIndicator.textContent = `Daftar Tema (${wishlistData.length} Bab)`;
+            } else {
+                // HALAMAN ISI WISHLIST BERDASARKAN TEMA YANG DIPILIH
+                const themeIndex = wishlistData.findIndex(t => t.id === currentThemeId);
+                if (themeIndex === -1) {
+                    currentThemeId = null;
+                    renderCurrentPage();
+                    return;
+                }
+
+                const theme = wishlistData[themeIndex];
+                renderThemeDetailPage(container, theme, themeIndex);
+
+                prevBtn.disabled = false;
+                prevLabel.textContent = themeIndex === 0 ? 'Daftar Tema' : `Bab ${themeIndex}`;
+
+                if (themeIndex < wishlistData.length - 1) {
+                    nextBtn.disabled = false;
+                    nextLabel.textContent = `Bab ${themeIndex + 2}`;
+                } else {
+                    nextBtn.disabled = true;
+                    nextLabel.textContent = 'Akhir Buku';
+                }
+                pageIndicator.textContent = `Bab ${themeIndex + 1} dari ${wishlistData.length}`;
+            }
+        }
+
+        function goPrevPage() {
+            if (currentThemeId === null) return;
+            const idx = wishlistData.findIndex(t => t.id === currentThemeId);
+            if (idx <= 0) {
+                flipToPage(null, 'prev');
+            } else {
+                flipToPage(wishlistData[idx - 1].id, 'prev');
+            }
+        }
+
+        function goNextPage() {
+            if (currentThemeId === null) {
+                if (wishlistData.length > 0) {
+                    flipToPage(wishlistData[0].id, 'next');
+                }
+                return;
+            }
+            const idx = wishlistData.findIndex(t => t.id === currentThemeId);
+            if (idx >= 0 && idx < wishlistData.length - 1) {
+                flipToPage(wishlistData[idx + 1].id, 'next');
+            }
+        }
+
+        // =================================================================
+        // RENDER HALAMAN DAFTAR TEMA (PILIH TEMA SEBELUM MENULIS WISHLIST)
+        // =================================================================
+        function renderThemesIndexPage(container) {
+            let themesHtml = '';
+
+            if (wishlistData.length === 0) {
+                themesHtml = `
+                    <div class="my-auto text-center py-12 px-4 border-2 border-dashed border-navy-900/15 rounded-2xl bg-white/50">
+                        <div class="text-4xl mb-3">📖</div>
+                        <h3 class="font-serif text-xl font-bold text-navy-900 mb-1">Buku Masih Kosong</h3>
+                        <p class="text-sm text-slate-600 max-w-sm mx-auto mb-5">
+                            Buat tema wishlist pertamamu dulu (misalnya: <em>Gadget, Liburan, atau Skincare</em>) sebelum mengisi daftar impiannya.
+                        </p>
+                        <button onclick="openThemeModal()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-sm font-semibold shadow-md transition inline-flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Buat Tema Pertama
+                        </button>
+                    </div>
+                `;
+            } else {
+                themesHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 book-scroll overflow-y-auto max-h-[390px] pr-1">
+                        ${wishlistData.map((theme, index) => {
+                            const total = theme.items.length;
+                            const done = theme.items.filter(i => i.done).length;
+                            const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+                            return `
+                                <div onclick="flipToPage('${theme.id}', 'next')" 
+                                     class="group relative bg-white/85 hover:bg-white border border-navy-900/15 hover:border-gold-500 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between">
+                                    
+                                    <div>
+                                        <div class="flex items-start justify-between gap-2 mb-2">
+                                            <div class="flex items-center gap-3">
+                                                <span class="w-11 h-11 rounded-xl bg-navy-900 text-xl flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
+                                                    ${theme.icon}
+                                                </span>
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase tracking-widest text-gold-600">Bab ${index + 1}</span>
+                                                    <h3 class="font-serif text-lg font-bold text-navy-900 group-hover:text-navy-700 leading-snug">
+                                                        ${escapeHtml(theme.title)}
+                                                    </h3>
+                                                </div>
+                                            </div>
+
+                                            <!-- Tombol Edit & Hapus Tema -->
+                                            <div class="flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity" onclick="event.stopPropagation()">
+                                                <button onclick="openThemeModal('${theme.id}')" title="Edit Tema" class="w-7 h-7 rounded-lg hover:bg-navy-900/10 text-navy-700 text-xs flex items-center justify-center">
+                                                    <i class="fa-solid fa-pen"></i>
+                                                </button>
+                                                <button onclick="confirmDeleteTheme('${theme.id}')" title="Hapus Tema" class="w-7 h-7 rounded-lg hover:bg-rose-100 text-rose-600 text-xs flex items-center justify-center">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <p class="text-xs text-slate-600 line-clamp-1 mb-3">
+                                            ${theme.desc ? escapeHtml(theme.desc) : 'Klik untuk membuka halaman wishlist...'}
+                                        </p>
+                                    </div>
+
+                                    <!-- Progress Bar Tercapai -->
+                                    <div>
+                                        <div class="flex items-center justify-between text-[11px] font-semibold text-navy-800 mb-1">
+                                            <span>${done}/${total} tercapai</span>
+                                            <span class="text-gold-600 font-bold">${percent}%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-cream-200 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-navy-900 to-gold-500 rounded-full transition-all duration-500" style="width: ${percent}%"></div>
+                                        </div>
+                                        <div class="mt-2.5 flex items-center justify-end text-[11px] font-bold text-navy-800 group-hover:text-gold-600 transition-colors">
+                                            <span>Buka Halaman</span>
+                                            <i class="fa-solid fa-book-open-reader ml-1.5 group-hover:translate-x-1 transition-transform"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <!-- Header Halaman Daftar Tema -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-navy-900/10">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-600">Daftar Isi Jurnal</span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy-900">Pilih Tema Wishlist</h2>
+                    </div>
+                    <button onclick="openThemeModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>+ Tema Baru</span>
+                    </button>
+                </div>
+
+                <!-- Grid Kartu Tema -->
+                ${themesHtml}
+            `;
+        }
+
+        // =================================================================
+        // RENDER HALAMAN DETAIL WISHLIST (SETELAH TEMA DIBUKA)
+        // =================================================================
+        function renderThemeDetailPage(container, theme, themeIndex) {
+            const total = theme.items.length;
+            const done = theme.items.filter(i => i.done).length;
+
+            let itemsHtml = '';
+            if (total === 0) {
+                itemsHtml = `
+                    <div class="text-center py-10 px-4 border border-dashed border-navy-900/20 rounded-2xl bg-white/50">
+                        <p class="font-serif italic text-base text-navy-800 mb-1">Belum ada wishlist di tema "${escapeHtml(theme.title)}"</p>
+                        <p class="text-xs text-slate-500">Tulis impian pertamamu pada kolom di atas!</p>
+                    </div>
+                `;
+            } else {
+                itemsHtml = `
+                    <ul class="space-y-2.5 book-scroll overflow-y-auto max-h-[295px] pr-1">
+                        ${theme.items.map(item => {
+                            const badgeColor = item.priority === 'Tinggi' 
+                                ? 'bg-amber-100 text-amber-800 border-amber-300' 
+                                : item.priority === 'Sedang' 
+                                    ? 'bg-sky-100 text-sky-800 border-sky-200' 
+                                    : 'bg-slate-100 text-slate-700 border-slate-200';
+
+                            return `
+                                <li class="group flex items-start justify-between gap-3 p-3 rounded-xl bg-white/90 hover:bg-white border border-navy-900/10 hover:border-gold-400/70 shadow-sm transition-all ${item.done ? 'wish-completed bg-cream-100/70' : ''}">
+                                    <div class="flex items-start gap-3 flex-1 min-w-0">
+                                        <input type="checkbox" 
+                                               ${item.done ? 'checked' : ''} 
+                                               onchange="toggleWishItem('${theme.id}', '${item.id}', this)"
+                                               class="wish-checkbox mt-0.5"
+                                               aria-label="Tandai tercapai">
+                                        
+                                        <div class="flex-1 min-w-0">
+                                            <p class="wish-text text-sm sm:text-base font-semibold text-navy-900 break-words">
+                                                ${escapeHtml(item.text)}
+                                            </p>
+                                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                                ${item.priority ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${badgeColor}">${escapeHtml(item.priority)}</span>` : ''}
+                                                ${item.price ? `<span class="text-[11px] font-semibold text-gold-600"><i class="fa-solid fa-tag mr-1 text-[10px]"></i>${escapeHtml(item.price)}</span>` : ''}
+                                                ${item.note ? `<span class="text-[11px] text-slate-500 italic">• ${escapeHtml(item.note)}</span>` : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button onclick="deleteWishItem('${theme.id}', '${item.id}')" title="Hapus wishlist" class="opacity-70 sm:opacity-0 group-hover:opacity-100 w-7 h-7 rounded-lg hover:bg-rose-100 text-rose-500 hover:text-rose-700 flex items-center justify-center transition flex-shrink-0 cursor-pointer">
+                                        <i class="fa-solid fa-xmark text-sm"></i>
+                                    </button>
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                `;
+            }
+
+            container.innerHTML = `
+                <!-- Header Bab Tema -->
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-3.5 mb-4 border-b-2 border-navy-900/10">
+                    <div class="flex items-center gap-3">
+                        <button onclick="flipToPage(null, 'prev')" title="Kembali ke Daftar Tema" class="w-9 h-9 rounded-xl bg-navy-900/10 hover:bg-navy-900 text-navy-900 hover:text-gold-300 flex items-center justify-center transition cursor-pointer">
+                            <i class="fa-solid fa-list-ul text-sm"></i>
+                        </button>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Bab ${themeIndex + 1}</span>
+                                <span class="text-xs text-slate-400">•</span>
+                                <span class="text-xs font-semibold text-navy-700">${done}/${total} Tercapai</span>
+                            </div>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy-900 flex items-center gap-2">
+                                <span>${theme.icon}</span>
+                                <span>${escapeHtml(theme.title)}</span>
+                            </h2>
+                        </div>
+                    </div>
+
+                    <button onclick="flipToPage(null, 'prev')" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-navy-900/20 hover:bg-navy-900 hover:text-gold-300 text-navy-800 transition cursor-pointer">
+                        <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Daftar Tema
+                    </button>
+                </div>
+
+                <!-- Form Tambah Wishlist Baru di Dalam Tema -->
+                <form onsubmit="addWishItem(event, '${theme.id}')" class="bg-cream-100/90 border border-navy-900/15 rounded-2xl p-3.5 mb-4 shadow-inner">
+                    <div class="flex flex-col sm:flex-row gap-2 mb-2">
+                        <input type="text" id="new-wish-text" required maxlength="100" placeholder="Tulis wishlist barumu di bab ini..." 
+                               class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-navy-900/20 focus:border-navy-900 focus:ring-2 focus:ring-gold-400/50 outline-none text-sm font-medium">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-sm font-semibold shadow transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Tambah</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="new-wish-price" maxlength="30" placeholder="Estimasi harga (opsional)" 
+                               class="px-3 py-1.5 rounded-lg bg-white/90 border border-navy-900/15 focus:border-navy-900 outline-none text-xs">
+                        <input type="text" id="new-wish-note" maxlength="60" placeholder="Catatan kecil (opsional)" 
+                               class="px-3 py-1.5 rounded-lg bg-white/90 border border-navy-900/15 focus:border-navy-900 outline-none text-xs">
+                        <select id="new-wish-priority" class="px-3 py-1.5 rounded-lg bg-white/90 border border-navy-900/15 focus:border-navy-900 outline-none text-xs font-medium text-navy-800">
+                            <option value="Tinggi">Prioritas: Tinggi ⭐</option>
+                            <option value="Sedang" selected>Prioritas: Sedang</option>
+                            <option value="Santai">Prioritas: Santai</option>
+                        </select>
+                    </div>
+                </form>
+
+                <!-- Daftar Checklist Wishlist -->
+                ${itemsHtml}
+            `;
+        }
+
+        // =================================================================
+        // 4. CRUD TEMA & WISHLIST + ANIMASI CENTANG
+        // =================================================================
+        function renderIconPicker() {
+            const picker = document.getElementById('icon-picker');
+            picker.innerHTML = THEME_ICONS.map(icon => `
+                <button type="button" onclick="selectThemeIcon('${icon}')" 
+                        data-icon="${icon}"
+                        class="icon-choice h-10 rounded-xl border text-lg flex items-center justify-center transition ${icon === selectedIcon ? 'bg-navy-900 border-gold-400 scale-105 shadow' : 'bg-white border-navy-900/15 hover:border-navy-900/40'}">
+                    ${icon}
+                </button>
+            `).join('');
+        }
+
+        function selectThemeIcon(icon) {
+            selectedIcon = icon;
+            renderIconPicker();
+        }
+
+        function openThemeModal(themeId = null) {
+            const modal = document.getElementById('theme-modal');
+            const titleEl = document.getElementById('theme-modal-title');
+            const idInput = document.getElementById('edit-theme-id');
+            const nameInput = document.getElementById('theme-name-input');
+            const descInput = document.getElementById('theme-desc-input');
+
+            if (themeId) {
+                const theme = wishlistData.find(t => t.id === themeId);
+                if (!theme) return;
+                titleEl.textContent = 'Edit Tema Wishlist';
+                idInput.value = theme.id;
+                nameInput.value = theme.title;
+                descInput.value = theme.desc || '';
+                selectedIcon = theme.icon || '✨';
+            } else {
+                titleEl.textContent = 'Buat Tema Baru';
+                idInput.value = '';
+                nameInput.value = '';
+                descInput.value = '';
+                selectedIcon = '✨';
+            }
+
+            renderIconPicker();
+            modal.classList.remove('hidden');
+            setTimeout(() => nameInput.focus(), 100);
+        }
+
+        function closeThemeModal() {
+            document.getElementById('theme-modal').classList.add('hidden');
+        }
+
+        function saveTheme(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-theme-id').value;
+            const title = document.getElementById('theme-name-input').value.trim();
+            const desc = document.getElementById('theme-desc-input').value.trim();
+
+            if (!title) return;
+
+            if (id) {
+                const theme = wishlistData.find(t => t.id === id);
+                if (theme) {
+                    theme.title = title;
+                    theme.desc = desc;
+                    theme.icon = selectedIcon;
+                }
+                showToast('Tema berhasil diperbarui!');
+            } else {
+                const newTheme = {
+                    id: 'theme-' + Date.now(),
+                    title,
+                    desc,
+                    icon: selectedIcon,
+                    items: []
+                };
+                wishlistData.push(newTheme);
+                showToast(`Tema "${title}" ditambahkan!`);
+            }
+
+            saveToLocalStorage();
+            closeThemeModal();
+            renderCurrentPage();
+        }
+
+        function confirmDeleteTheme(themeId) {
+            const theme = wishlistData.find(t => t.id === themeId);
+            if (!theme) return;
+
+            document.getElementById('confirm-title').textContent = `Hapus Tema "${theme.title}"?`;
+            document.getElementById('confirm-message').textContent = 'Semua daftar wishlist di dalam tema ini juga akan terhapus.';
+            pendingConfirmAction = () => {
+                wishlistData = wishlistData.filter(t => t.id !== themeId);
+                if (currentThemeId === themeId) currentThemeId = null;
+                saveToLocalStorage();
+                renderCurrentPage();
+                showToast('Tema telah dihapus.');
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') {
+                pendingConfirmAction();
+            }
+            closeConfirmModal();
+        });
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingConfirmAction = null;
+        }
+
+        // Menambah item wishlist di dalam tema
+        function addWishItem(e, themeId) {
+            e.preventDefault();
+            const theme = wishlistData.find(t => t.id === themeId);
+            if (!theme) return;
+
+            const textInput = document.getElementById('new-wish-text');
+            const priceInput = document.getElementById('new-wish-price');
+            const noteInput = document.getElementById('new-wish-note');
+            const priorityInput = document.getElementById('new-wish-priority');
+
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            theme.items.unshift({
+                id: 'wish-' + Date.now(),
+                text,
+                price: priceInput.value.trim(),
+                note: noteInput.value.trim(),
+                priority: priorityInput.value,
+                done: false
+            });
+
+            saveToLocalStorage();
+            renderCurrentPage();
+            showToast('Wishlist baru dicatat!');
+        }
+
+        // Centang / Uncheck item wishlist + animasi perayaan confetti emas
+        function toggleWishItem(themeId, itemId, checkboxEl) {
+            const theme = wishlistData.find(t => t.id === themeId);
+            if (!theme) return;
+
+            const item = theme.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            item.done = checkboxEl.checked;
+            saveToLocalStorage();
+
+            if (item.done) {
+                showToast('Selamat! Satu impian tercapai ✨');
+                if (typeof confetti === 'function') {
+                    const rect = checkboxEl.getBoundingClientRect();
+                    const x = (rect.left + rect.width / 2) / window.innerWidth;
+                    const y = (rect.top + rect.height / 2) / window.innerHeight;
+                    confetti({
+                        particleCount: 28,
+                        spread: 55,
+                        startVelocity: 22,
+                        origin: { x, y },
+                        colors: ['#D4AF37', '#F7E199', '#0A192F']
+                    });
+                }
+            }
+
+            // Render ulang halus setelah jeda singkat agar animasi centang terlihat jelas
+            setTimeout(() => {
+                renderCurrentPage();
+            }, 260);
+        }
+
+        function deleteWishItem(themeId, itemId) {
+            const theme = wishlistData.find(t => t.id === themeId);
+            if (!theme) return;
+
+            theme.items = theme.items.filter(i => i.id !== itemId);
+            saveToLocalStorage();
+            renderCurrentPage();
+            showToast('Item dihapus dari daftar.');
+        }
+
+        // Memperbarui statistik keseluruhan di header
+        function updateGlobalStats() {
+            let totalItems = 0;
+            let doneItems = 0;
+            wishlistData.forEach(t => {
+                totalItems += t.items.length;
+                doneItems += t.items.filter(i => i.done).length;
+            });
+            const statsEl = document.getElementById('global-stats');
+            if (statsEl) {
+                statsEl.textContent = `${doneItems} dari ${totalItems} impian tercapai`;
+            }
+        }
+
+        // Utilitas Toast Notifikasi & Keamanan HTML
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
